@@ -2,8 +2,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const url = tab?.url || '';
 
-  const isStudList = url.includes(
-    'aims1.eac.edu.ph/eacbed/modules/studList.php',
+  const isStudList = /aims1\.eac\.edu\.ph\/[^/]+\/modules\/studList\.php/.test(
+    url,
   );
 
   if (isStudList) {

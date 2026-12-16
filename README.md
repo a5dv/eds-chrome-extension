@@ -127,7 +127,7 @@ Pull requests from forks cannot read the secrets.
 
 ## How AIMS works
 
-All paths are below `https://aims1.eac.edu.ph/eacbed/`. The pages use jQuery and PHP endpoints that return HTML.
+All paths are below a school folder, such as `https://aims1.eac.edu.ph/eacbed/` or `https://aims1.eac.edu.ph/eaccvt/`. The extension runs in all school folders. The pages use jQuery and PHP endpoints that return HTML.
 
 ### Login
 

@@ -35,20 +35,18 @@
       "run_at": "document_start"
     },
     {
-      "matches": [
-        "*://aims1.eac.edu.ph/eacbed/faculty/faculty.gradesheet.php*"
-      ],
+      "matches": ["*://aims1.eac.edu.ph/*/faculty/faculty.gradesheet.php*"],
       "js": ["src/content/gradesheet-paste.js"],
       "world": "MAIN",
       "run_at": "document_idle"
     },
     {
-      "matches": ["*://aims1.eac.edu.ph/eacbed/modules/studList.php*"],
+      "matches": ["*://aims1.eac.edu.ph/*/modules/studList.php*"],
       "js": ["src/content/studList-bridge.js"],
       "run_at": "document_idle"
     },
     {
-      "matches": ["*://aims1.eac.edu.ph/eacbed/modules/studList.php*"],
+      "matches": ["*://aims1.eac.edu.ph/*/modules/studList.php*"],
       "js": ["src/content/studList-accessibility.js"],
       "world": "MAIN",
       "run_at": "document_idle"
