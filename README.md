@@ -103,7 +103,7 @@ Use a sheet that is not finalized. Correct the test values after the test.
 
 ### 4. Publish with GitHub Actions
 
-`.github/workflows/publish.yml` runs the automated checks, makes the zip and submits it to the Chrome Web Store for review.
+`.github/workflows/publish.yml` makes the zip and submits it to the Chrome Web Store for review.
 
 1. Do the manual test. A merge that changes the version publishes it.
 2. Merge the version change to `main`.
