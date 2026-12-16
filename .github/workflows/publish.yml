@@ -37,15 +37,8 @@ jobs:
     permissions:
       contents: write # to push the tag
     steps:
+      # ci.yml runs lint and tests on each pull request.
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run lint
-      - run: npm test
       - run: ./build.sh
       - name: Upload and submit for review
         run: npx --yes chrome-webstore-upload-cli@4.0.2 --source aims-better-experience-v*.zip
