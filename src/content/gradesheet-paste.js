@@ -75,6 +75,8 @@
     const active = document.activeElement;
     if (!active.matches(GRADE_INPUT)) return;
     if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) return;
+    // Some AIMS pages move the focus on keyup. Do not move it a second time.
+    if ($._data(active, 'events')?.keyup) return;
 
     const inputs = Array.from(document.querySelectorAll(GRADE_INPUT));
     const index = inputs.indexOf(active);
