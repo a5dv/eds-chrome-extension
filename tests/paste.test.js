@@ -90,6 +90,26 @@ test('grade paste saves the valid grades of an Excel column', async () => {
     await inputs.nth(1).evaluate((el) => el === document.activeElement),
     true,
   );
+
+  // Some AIMS pages (eaccvt) have their own keyup handler, as in
+  // gs_2/entry.component.php. The focus must move one student, not two.
+  await page.evaluate(
+    (sel) =>
+      $(sel).on('keyup', function (e) {
+        if (e.which == 40 || e.which == 13) {
+          const i = $(sel).index(this);
+          $(sel)
+            .eq(i + 1)
+            .focus();
+        }
+      }),
+    "input[gtype='mc']",
+  );
+  await page.keyboard.press('ArrowDown');
+  assert.strictEqual(
+    await inputs.nth(2).evaluate((el) => el === document.activeElement),
+    true,
+  );
 });
 
 test('attendance paste stages the values and sync saves them', async () => {
