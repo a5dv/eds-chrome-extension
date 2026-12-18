@@ -157,15 +157,57 @@
     });
   };
 
-  // --- 5. SETTINGS LISTENER ---
+  // --- 5. CLEAR SELECTED STUDENTS ---
+  // One checkbox per student. Clear empties all months of the selected
+  // students and stages them. Sync Changes saves them, as for a paste.
+  const addClearControls = () => {
+    const rows = [
+      ...new Set(
+        [...document.querySelectorAll('input[sno]')].map((i) =>
+          i.closest('tr'),
+        ),
+      ),
+    ];
+    if (rows.length === 0) return;
+    rows.forEach((row) =>
+      $(row.firstElementChild).prepend(
+        '<input type="checkbox" class="aims-be-select">',
+      ),
+    );
+    $(rows[0].closest('table')).before(
+      '<p style="background:#d4edda;padding:6px;margin:0 0 6px">' +
+        '✅ AIMS Better Experience: ' +
+        '<label><input type="checkbox" class="aims-be-select-all"> Select all</label> ' +
+        '<button type="button" class="aims-be-clear">Clear selected students</button> ' +
+        'Then click Sync Changes in the extension popup.</p>',
+    );
+    document
+      .querySelector('.aims-be-select-all')
+      .addEventListener('change', (e) => {
+        $('.aims-be-select').prop('checked', e.target.checked);
+      });
+    document.querySelector('.aims-be-clear').addEventListener('click', () => {
+      $('.aims-be-select:checked')
+        .closest('tr')
+        .find('input[sno]')
+        .each((i, input) => {
+          if (input.value === '') return;
+          input.value = '';
+          input.style.backgroundColor = '#fff3cd'; // Staged Yellow
+          dirtyInputs.add(input);
+        });
+    });
+  };
+
+  // --- 6. SETTINGS LISTENER ---
   window.addEventListener('aims-settings', (e) => {
     if (e.detail.pasteDirection) pasteDirection = e.detail.pasteDirection;
   });
 
-  // --- 6. SYNC COMMAND LISTENER ---
+  // --- 7. SYNC COMMAND LISTENER ---
   window.addEventListener('aims-attendance-sync', () => syncBatch());
 
-  // --- 7. INITIALIZATION ---
+  // --- 8. INITIALIZATION ---
   // Neutralize the site's original blur listener so we don't save twice
   // This needs to happen in the MAIN world where jQuery is available
   if (window.jQuery) {
@@ -173,6 +215,7 @@
     console.log('✅ AIMS Better Experience: Site auto-save disabled.');
   }
 
+  addClearControls();
   document.addEventListener('keydown', handleNavigation);
   document.addEventListener('paste', handlePaste);
 })();

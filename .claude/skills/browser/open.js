@@ -34,6 +34,11 @@ const id = [
       '--remote-debugging-port=9222',
     ],
   });
+  // Without a handler, Playwright dismisses each dialog at once.
+  // Leave dialogs to the scripts that connect over CDP.
+  const keepDialogs = (p) => p.on('dialog', () => {});
+  context.pages().forEach(keepDialogs);
+  context.on('page', keepDialogs);
   const page = context.pages()[0] || (await context.newPage());
   if (url) await page.goto(url);
   console.log(`Extension ID: ${id}`);

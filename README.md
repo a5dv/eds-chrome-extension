@@ -5,11 +5,11 @@ It makes data entry faster. It has no backend and no build step.
 
 ## Features
 
-| Page                                | Script                                                                    | Function                                                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| All AIMS pages                      | `src/content/init-config.js`, `src/content/disable-window-open.js`        | Permits right-click and copy. Opens popup windows as tabs.                                   |
-| Grading Sheet, period dialog        | `src/content/gradesheet-paste.js`                                         | Pastes a grade column from Excel. Arrow keys and Enter move between students.                |
-| Attendance (`modules/studList.php`) | `src/content/studList-accessibility.js`, `src/content/studList-bridge.js` | Pastes attendance values. The popup has the paste direction and the **Sync Changes** button. |
+| Page                                | Script                                                                    | Function                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| All AIMS pages                      | `src/content/init-config.js`, `src/content/disable-window-open.js`        | Permits right-click and copy. Opens popup windows as tabs.                                                                                   |
+| Grading Sheet, period dialog        | `src/content/gradesheet-paste.js`                                         | Pastes a grade column from Excel. Arrow keys and Enter move between students. Clears the selected grades.                                    |
+| Attendance (`modules/studList.php`) | `src/content/studList-accessibility.js`, `src/content/studList-bridge.js` | Pastes attendance values. Clears the attendance of the selected students. The popup has the paste direction and the **Sync Changes** button. |
 
 ## Development
 
@@ -127,7 +127,7 @@ Pull requests from forks cannot read the secrets.
 
 ## How AIMS works
 
-All paths are below a school folder, such as `https://aims1.eac.edu.ph/eacbed/` or `https://aims1.eac.edu.ph/eaccvt/`. The extension runs in all school folders. The pages use jQuery and PHP endpoints that return HTML.
+All paths are below a school folder, such as `https://aims1.eac.edu.ph/eacbed/` or `https://aims1.eac.edu.ph/eaccvt/`. The extension runs in all school folders. Only `eacbed` has the attendance page. The pages use jQuery and PHP endpoints that return HTML. The grading sheet page has jQuery 1.6.1, which has no `.on()`. The offline tests use jQuery 1.9.1.
 
 ### Login
 
