@@ -12,25 +12,35 @@ before(async () => {
 });
 after(() => browser.close());
 
+// Serves the page copy for each request and records the save requests.
+const fixtureRoute = (fixture, saves, saveUrl) => (route) => {
+  const url = route.request().url();
+  // The same jQuery versions as AIMS: 1.6.1 on the grading sheet page,
+  // 1.9.1 on the attendance page.
+  if (url.includes('/js/jquery.js')) {
+    return route.fulfill({
+      path: path.join(__dirname, 'fixtures/js/jquery-1.6.1.js'),
+    });
+  }
+  if (url.includes('/js/jquery')) {
+    return route.fulfill({ path: require.resolve('jquery/jquery.js') });
+  }
+  if (url.includes(saveUrl)) {
+    saves.push(
+      Object.fromEntries(new URLSearchParams(route.request().postData())),
+    );
+    return route.fulfill({ body: '' });
+  }
+  return route.fulfill({
+    contentType: 'text/html',
+    path: path.join(__dirname, 'fixtures', fixture),
+  });
+};
+
 async function openPage(pagePath, fixture, script, saveUrl) {
   const page = await browser.newPage();
   const saves = [];
-  await page.route('**/*', (route) => {
-    const url = route.request().url();
-    if (url.includes('/js/jquery')) {
-      return route.fulfill({ path: require.resolve('jquery/jquery.js') });
-    }
-    if (url.includes(saveUrl)) {
-      saves.push(
-        Object.fromEntries(new URLSearchParams(route.request().postData())),
-      );
-      return route.fulfill({ body: '' });
-    }
-    return route.fulfill({
-      contentType: 'text/html',
-      path: path.join(__dirname, 'fixtures', fixture),
-    });
-  });
+  await page.route('**/*', fixtureRoute(fixture, saves, saveUrl));
   await page.goto(`https://aims.test/eacbed/${pagePath}`);
   await page.addScriptTag({ path: path.join(root, 'src/content', script) });
   return { page, saves };
@@ -95,7 +105,7 @@ test('grade paste saves the valid grades of an Excel column', async () => {
   // gs_2/entry.component.php. The focus must move one student, not two.
   await page.evaluate(
     (sel) =>
-      $(sel).on('keyup', function (e) {
+      $(sel).bind('keyup', function (e) {
         if (e.which == 40 || e.which == 13) {
           const i = $(sel).index(this);
           $(sel)
@@ -216,4 +226,40 @@ test('clear selected students stages empty attendance for sync', async () => {
       ['0000C00001', '06', 'Tardy', ''],
     ],
   );
+});
+
+// Loads the real extension, so manifest.json (matches, world, run_at) is
+// tested too. The AIMS URLs get the page copies.
+test('the extension runs on the grade and attendance pages of all school folders', async () => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`],
+  });
+  try {
+    for (const site of ['eacbed', 'eaccvt']) {
+      const grades = await context.newPage();
+      await grades.route(
+        '**/*',
+        fixtureRoute('gradesheet-entry.html', [], 'save.grade.scompo.php'),
+      );
+      await grades.goto(
+        `https://aims1.eac.edu.ph/${site}/faculty/faculty.gradesheet.php`,
+      );
+      await grades.evaluate(() => $.post('../gs_2/entry.component.php'));
+      await grades.getByText('AIMS Better Experience is ready').waitFor();
+      assert.ok(await grades.getByText('Clear selected grades').isVisible());
+
+      const attendance = await context.newPage();
+      await attendance.route(
+        '**/*',
+        fixtureRoute('studList.html', [], 'studListtodb.php'),
+      );
+      await attendance.goto(
+        `https://aims1.eac.edu.ph/${site}/modules/studList.php?FCode=F000&SY=2627&Sem=A`,
+      );
+      await attendance.getByText('Clear selected students').waitFor();
+    }
+  } finally {
+    await context.close();
+  }
 });
